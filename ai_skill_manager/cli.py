@@ -1,7 +1,7 @@
 """Command-line interface for AI Skill Manager."""
 
 import json
-from typing import Optional, Any, Dict, List
+from typing import List, Optional
 
 import click
 
@@ -169,13 +169,13 @@ def models() -> None:
 @click.option('--timeout', type=int, default=300, help='Timeout in seconds (default: 300)')
 @click.option('--retries', type=int, default=3, help='Number of retry attempts (default: 3)')
 def download_selective(
-    model: Optional[str], 
-    repo_url: str, 
-    skill_path: str, 
-    name: Optional[str], 
-    no_deps: bool, 
-    shallow: bool, 
-    timeout: int, 
+    model: Optional[str],
+    repo_url: str,
+    skill_path: str,
+    name: Optional[str],
+    no_deps: bool,
+    shallow: bool,
+    timeout: int,
     retries: int
 ) -> None:
     """Download a specific skill from a git repository using sparse-checkout."""
@@ -245,7 +245,7 @@ def download_batch(model: Optional[str], config_file: str) -> None:
 
             options_dict = skill_config.get('options', {})
             options = SelectiveDownloadOptions(**options_dict) if options_dict else None
-            
+
             request = SkillDownloadRequest(
                 repo_url=skill_config['repoUrl'],
                 skill_path=skill_config['skillPath'],
