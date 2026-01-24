@@ -110,7 +110,11 @@ jobs:
         uv run pip install dist/*.whl
         uv run ai-skill --version
         
-        # Test Node.js package
+        # Test Node.js package (local install to avoid auth issues)
         npm pack
-        npm install -g ai-skill-manager-*.tgz
-        ai-skill --version
+        # Test that the package can be installed locally
+        mkdir -p test-install
+        cd test-install
+        npm install ../ai-skill-manager-*.tgz
+        # Test the CLI from the local installation
+        node node_modules/.bin/ai-skill --version
