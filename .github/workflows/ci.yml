@@ -116,5 +116,7 @@ jobs:
         mkdir -p test-install
         cd test-install
         npm install ../ai-skill-manager-*.tgz
-        # Test the CLI from the local installation
-        node node_modules/.bin/ai-skill --version
+        # Test the CLI - npm creates symlinks in node_modules/.bin/
+        npx ai-skill --version
+        # Also test direct execution
+        node ../ai-skill-manager-*/package/bin/ai-skill.js --version || node node_modules/ai-skill-manager/bin/ai-skill.js --version
