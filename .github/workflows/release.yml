@@ -1,20 +1,20 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - 'v*'
+  release:
+    types: [published]
+
+permissions:
+  contents: read
 
 jobs:
   test:
     uses: ./.github/workflows/ci.yml
 
-  release-python:
+  build-python:
+    name: Build Python distribution
     needs: test
     runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      id-token: write  # IMPORTANT: this permission is mandatory for trusted publishing
     
     steps:
     - uses: actions/checkout@v4
@@ -27,15 +27,39 @@ jobs:
     - name: Build Python package
       run: uv build
     
-    - name: Publish to PyPI
-      uses: pypa/gh-action-pypi-publish@release/v1
+    - name: Store the distribution packages
+      uses: actions/upload-artifact@v4
       with:
-        verbose: true
+        name: python-package-distributions
+        path: dist/
+
+  publish-to-pypi:
+    name: Publish to PyPI
+    needs: build-python
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/ai-skill-manager
+    permissions:
+      id-token: write  # IMPORTANT: Mandatory for trusted publishing
+    
+    steps:
+    - name: Download all the dists
+      uses: actions/download-artifact@v4
+      with:
+        name: python-package-distributions
+        path: dist/
+    
+    - name: Publish distribution 📦 to PyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
 
   release-npm:
+    name: Publish to npm
     needs: test
     runs-on: ubuntu-latest
-    environment: release
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/ai-skill-manager
     
     steps:
     - uses: actions/checkout@v4
@@ -57,42 +81,3 @@ jobs:
       run: npm publish
       env:
         NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-  create-github-release:
-    needs: [release-python, release-npm]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    
-    steps:
-    - uses: actions/checkout@v4
-    
-    - name: Extract version from tag
-      id: version
-      run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
-    
-    - name: Create GitHub Release
-      uses: actions/create-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ github.ref }}
-        release_name: Release v${{ steps.version.outputs.VERSION }}
-        body: |
-          ## Changes in v${{ steps.version.outputs.VERSION }}
-          
-          See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for detailed changes.
-          
-          ## Installation
-          
-          ### Python (PyPI)
-          ```bash
-          pip install ai-skill-manager==${{ steps.version.outputs.VERSION }}
-          ```
-          
-          ### Node.js (npm)
-          ```bash
-          npm install -g ai-skill-manager@${{ steps.version.outputs.VERSION }}
-          ```
-        draft: false
-        prerelease: false
