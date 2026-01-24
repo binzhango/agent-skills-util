@@ -4,7 +4,7 @@
 [![npm version](https://badge.fury.io/js/ai-skill-manager.svg)](https://badge.fury.io/js/ai-skill-manager)
 [![Python Tests](https://github.com/yourusername/ai-skill-manager/workflows/CI/badge.svg)](https://github.com/yourusername/ai-skill-manager/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Node.js 14+](https://img.shields.io/badge/node.js-14+-green.svg)](https://nodejs.org/)
 
 A lightweight utility to download and manage skills for different AI coding assistants. Available as both Python and Node.js packages with full feature parity.
@@ -48,7 +48,7 @@ A lightweight utility to download and manage skills for different AI coding assi
 
 ### System Requirements
 - **Git**: Version 2.25.0 or higher (required for sparse-checkout support)
-- **Python**: 3.8+ (for Python package)
+- **Python**: 3.11+ (for Python package)
 - **Node.js**: 14.0+ (for Node.js package)
 
 ### Optional Dependencies
@@ -642,7 +642,7 @@ npm publish
 
 ### Prerequisites
 
-- **Python 3.8+** with [uv](https://docs.astral.sh/uv/) package manager (recommended)
+- **Python 3.11+** with [uv](https://docs.astral.sh/uv/) package manager (recommended)
 - **Node.js 16+** with npm
 - **Git 2.25+** (for sparse-checkout support)
 
