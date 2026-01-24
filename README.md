@@ -2,14 +2,14 @@
 
 [![PyPI version](https://badge.fury.io/py/ai-skill-manager.svg)](https://badge.fury.io/py/ai-skill-manager)
 [![npm version](https://badge.fury.io/js/ai-skill-manager.svg)](https://badge.fury.io/js/ai-skill-manager)
-[![Python Tests](https://github.com/yourusername/ai-skill-manager/workflows/CI/badge.svg)](https://github.com/yourusername/ai-skill-manager/actions)
+[![Python Tests](https://github.com/binzhango/agent-skills-util/workflows/CI/badge.svg)](https://github.com/binzhango/agent-skills-util/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Node.js 14+](https://img.shields.io/badge/node.js-14+-green.svg)](https://nodejs.org/)
 
 A lightweight utility to download and manage skills for different AI coding assistants. Available as both Python and Node.js packages with full feature parity.
 
-> **Status**: ✅ **Production Ready** - Version 1.0.0 released with complete selective download functionality, comprehensive test suite, and dual-language support.
+> **Status**: ✅ **Production Ready** - Version 1.0.1 released with complete selective download functionality, comprehensive test suite, and dual-language support.
 
 ## ✨ Features
 
@@ -22,8 +22,9 @@ A lightweight utility to download and manage skills for different AI coding assi
 - **🌐 Cross-Platform**: Available for both Python and Node.js ecosystems
 - **⚡ Performance Optimized**: Uses uv for fast Python package management
 
-## 🆕 What's New in v1.0.0
+## 🆕 What's New in v1.0.1
 
+- ✅ **Repository URL Fixes**: Corrected repository URLs for proper npm provenance verification
 - ✅ **Complete Selective Download Implementation**: Full sparse-checkout support for efficient skill downloads
 - ✅ **Dual Package Support**: Both Python (PyPI) and Node.js (npm) packages with feature parity
 - ✅ **Property-Based Testing**: Comprehensive test suite with 45+ tests including property-based tests
@@ -650,8 +651,8 @@ npm publish
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/ai-skill-manager.git
-cd ai-skill-manager
+git clone https://github.com/binzhango/agent-skills-util.git
+cd agent-skills-util
 
 # Install Python dependencies with uv (recommended)
 uv sync --dev
