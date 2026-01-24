@@ -112,13 +112,12 @@ jobs:
         
         # Test Node.js package (local install to avoid auth issues)
         npm pack
-        # Test that the package can be installed locally
+        # Create test directory and install package
         mkdir -p test-install
+        cp ai-skill-manager-*.tgz test-install/
         cd test-install
-        npm install ../ai-skill-manager-*.tgz
-        # Verify package structure - list all installed packages
+        npm install ai-skill-manager-*.tgz
+        # Verify package was installed
         ls -la node_modules/
-        # Find the actual package directory
-        find node_modules -name "ai-skill*" -type d
         # Test the CLI using npx
         npx ai-skill --version
