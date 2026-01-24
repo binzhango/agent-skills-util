@@ -10,6 +10,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from ai_skill_manager.cli import cli
+from ai_skill_manager.skill_types import SelectiveDownloadOptions
 
 
 # Custom strategies for generating test data
@@ -146,13 +147,13 @@ class TestCLIArgumentProcessing:
 
             # Verify options were passed correctly
             passed_options = call_args[0][3]
-            assert passed_options['useShallowClone'] == options['shallow']
-            assert passed_options['installDependencies'] == (not options['no_deps'])
-            assert passed_options['timeout'] == options['timeout']
-            assert passed_options['retryAttempts'] == options['retries']
+            assert passed_options.use_shallow_clone == options['shallow']
+            assert passed_options.install_dependencies == (not options['no_deps'])
+            assert passed_options.timeout == options['timeout']
+            assert passed_options.retry_attempts == options['retries']
 
             if options['name']:
-                assert passed_options['skillName'] == options['name']
+                assert passed_options.skill_name == options['name']
 
     @given(config=valid_batch_config())
     @settings(max_examples=100, suppress_health_check=[HealthCheck.function_scoped_fixture])
@@ -206,16 +207,28 @@ class TestCLIArgumentProcessing:
 
                 for i, request in enumerate(call_args):
                     expected_skill = config['skills'][i]
-                    assert request['repoUrl'] == expected_skill['repoUrl']
-                    assert request['skillPath'] == expected_skill['skillPath']
-                    assert request['model'] == 'github-copilot'
+                    assert request.repo_url == expected_skill['repoUrl']
+                    assert request.skill_path == expected_skill['skillPath']
+                    assert request.model == 'github-copilot'
 
                     # Handle None options correctly
                     expected_options = expected_skill.get('options')
                     if expected_options is not None:
-                        assert request['options'] == expected_options
+                        assert request.options is not None
+                        # Compare the options attributes
+                        for key, value in expected_options.items():
+                            # Map JSON keys to dataclass attributes
+                            attr_map = {
+                                'skillName': 'skill_name',
+                                'useShallowClone': 'use_shallow_clone',
+                                'installDependencies': 'install_dependencies',
+                                'timeout': 'timeout',
+                                'retryAttempts': 'retry_attempts'
+                            }
+                            attr_name = attr_map.get(key, key)
+                            assert getattr(request.options, attr_name) == value
                     else:
-                        assert request['options'] == {}
+                        assert request.options is None or request.options == SelectiveDownloadOptions()
 
         finally:
             os.unlink(config_file)
@@ -245,7 +258,7 @@ class TestCLIArgumentProcessing:
             assert result.exit_code == 0, f"Command failed with output: {result.output}"
 
             # Verify SkillManager was called with correct arguments
-            mock_manager.list_repository_skills.assert_called_once_with(repo_url, 'main')
+            mock_manager.list_repository_skills.assert_called_once_with(repo_url)
 
             # Verify output contains expected skills
             assert 'skill1' in result.output

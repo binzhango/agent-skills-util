@@ -244,7 +244,20 @@ def download_batch(model: Optional[str], config_file: str) -> None:
                 return
 
             options_dict = skill_config.get('options', {})
-            options = SelectiveDownloadOptions(**options_dict) if options_dict else None
+            # Map camelCase JSON keys to snake_case Python attributes
+            if options_dict:
+                mapped_options = {
+                    'skill_name': options_dict.get('skillName'),
+                    'use_shallow_clone': options_dict.get('useShallowClone', True),
+                    'install_dependencies': options_dict.get('installDependencies', True),
+                    'timeout': options_dict.get('timeout', 300),
+                    'retry_attempts': options_dict.get('retryAttempts', 3)
+                }
+                # Remove None values
+                mapped_options = {k: v for k, v in mapped_options.items() if v is not None}
+                options = SelectiveDownloadOptions(**mapped_options)
+            else:
+                options = None
 
             request = SkillDownloadRequest(
                 repo_url=skill_config['repoUrl'],

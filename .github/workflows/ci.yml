@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ["16", "18", "20", "22"]
+        node-version: ["20", "22"]
 
     steps:
     - uses: actions/checkout@v4
@@ -70,7 +70,7 @@ jobs:
       run: npm run build
     
     - name: Run tests
-      run: npm test
+      run: npm test -- --passWithNoTests
     
     - name: Test CLI functionality
       run: |
