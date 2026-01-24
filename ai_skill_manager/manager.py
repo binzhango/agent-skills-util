@@ -2,7 +2,7 @@
 
 import shutil
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 from urllib.parse import urlparse
 
 import requests
@@ -11,8 +11,10 @@ from .dependency_manager import DependencyManager
 from .git_handler import GitHandler
 from .skill_types import (
     DownloadResult,
+    ModelType,
     RepositoryInfo,
     SelectiveDownloadOptions,
+    SkillDownloadRequest,
     SkillDownloadRequest,
     ValidationError,
 )
@@ -229,7 +231,7 @@ class SkillManager:
         self,
         repo_url: str,
         skill_path: str,
-        model: str,
+        model: ModelType,
         options: Optional[SelectiveDownloadOptions] = None
     ) -> DownloadResult:
         """Download a specific skill from a repository using sparse-checkout.
@@ -314,7 +316,7 @@ class SkillManager:
         results = []
 
         # Group requests by repository for efficiency (Requirement 7.2)
-        repo_groups = {}
+        repo_groups: Dict[str, List[SkillDownloadRequest]] = {}
         for request in requests:
             repo_url = request.repo_url
             if repo_url not in repo_groups:

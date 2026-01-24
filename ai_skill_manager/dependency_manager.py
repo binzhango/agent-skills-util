@@ -260,7 +260,7 @@ class DependencyManager:
         Returns:
             Dictionary with package manager availability and versions
         """
-        info = {
+        info: Dict[str, Any] = {
             'uv': {'available': False, 'version': None},
             'pip': {'available': False, 'version': None},
             'virtual_env': self._is_in_virtual_env()

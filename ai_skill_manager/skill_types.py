@@ -1,6 +1,6 @@
 """Type definitions for AI Skill Manager Python package."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import List, Literal, Optional
 
@@ -47,12 +47,11 @@ class DownloadResult:
     skill_name: str
     model: ModelType
     error: Optional[str] = None
-    downloaded_files: List[str] = None
+    downloaded_files: List[str] = field(default_factory=list)
     installed_dependencies: Optional[List[str]] = None
 
-    def __post_init__(self):
-        if self.downloaded_files is None:
-            self.downloaded_files = []
+    def __post_init__(self) -> None:
+        pass
 
 
 @dataclass
@@ -106,14 +105,11 @@ class SkillManagerConfig:
     """Overall skill manager configuration."""
     project_root: str = "."
     temp_directory: Optional[str] = None
-    git_config: GitConfig = None
-    dependency_config: DependencyConfig = None
+    git_config: GitConfig = field(default_factory=lambda: GitConfig())
+    dependency_config: DependencyConfig = field(default_factory=lambda: DependencyConfig())
 
-    def __post_init__(self):
-        if self.git_config is None:
-            self.git_config = GitConfig()
-        if self.dependency_config is None:
-            self.dependency_config = DependencyConfig()
+    def __post_init__(self) -> None:
+        pass
 
 
 # Error types

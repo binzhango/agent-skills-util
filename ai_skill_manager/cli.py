@@ -1,12 +1,12 @@
 """Command-line interface for AI Skill Manager."""
 
 import json
-from typing import List, Optional
+from typing import List, Optional, cast
 
 import click
 
 from .manager import SkillManager
-from .skill_types import SelectiveDownloadOptions, SkillDownloadRequest
+from .skill_types import ModelType, SelectiveDownloadOptions, SkillDownloadRequest
 
 
 @click.group()
@@ -199,7 +199,7 @@ def download_selective(
         )
 
         click.echo(f"Downloading skill '{skill_path}' from {repo_url}...")
-        result = manager.download_skill_selective(repo_url, skill_path, model, options)
+        result = manager.download_skill_selective(repo_url, skill_path, cast(ModelType, model), options)
 
         if result.success:
             click.echo(f"✓ Downloaded skill to {model}")
@@ -249,7 +249,7 @@ def download_batch(model: Optional[str], config_file: str) -> None:
             request = SkillDownloadRequest(
                 repo_url=skill_config['repoUrl'],
                 skill_path=skill_config['skillPath'],
-                model=model,
+                model=cast(ModelType, model),
                 options=options
             )
             requests.append(request)
