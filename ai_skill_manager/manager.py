@@ -15,7 +15,6 @@ from .skill_types import (
     RepositoryInfo,
     SelectiveDownloadOptions,
     SkillDownloadRequest,
-    SkillDownloadRequest,
     ValidationError,
 )
 
