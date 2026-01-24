@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test-python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install uv
+      uses: astral-sh/setup-uv@v4
+      with:
+        version: "latest"
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      run: uv python install ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        uv sync --dev
+    
+    - name: Lint with ruff
+      run: |
+        uv run ruff check ai_skill_manager/ tests/
+    
+    - name: Type check with mypy
+      run: |
+        uv add --dev mypy types-requests
+        uv run mypy ai_skill_manager/
+    
+    - name: Test with pytest
+      run: |
+        uv run pytest tests/ -v --tb=short
+    
+    - name: Test CLI functionality
+      run: |
+        uv run ai-skill --help
+        uv run ai-skill models
+        uv run ai-skill download-selective --help
+
+  test-node:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["16", "18", "20", "22"]
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Build TypeScript
+      run: npm run build
+    
+    - name: Run tests
+      run: npm test
+    
+    - name: Test CLI functionality
+      run: |
+        node bin/ai-skill.js --help
+        node bin/ai-skill.js models
+        node bin/ai-skill.js download-selective --help
+
+  test-integration:
+    runs-on: ubuntu-latest
+    needs: [test-python, test-node]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install uv
+      uses: astral-sh/setup-uv@v4
+    
+    - name: Use Node.js 20
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: |
+        uv sync --dev
+        npm ci
+    
+    - name: Build packages
+      run: |
+        uv build
+        npm run build
+    
+    - name: Test package installation
+      run: |
+        # Test Python package
+        uv run pip install dist/*.whl
+        uv run ai-skill --version
+        
+        # Test Node.js package
+        npm pack
+        npm install -g ai-skill-manager-*.tgz
+        ai-skill --version

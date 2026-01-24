@@ -1,0 +1,46 @@
+name: Dependabot Auto-merge
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    if: github.actor == 'dependabot[bot]'
+    
+    steps:
+    - name: Check if PR is from Dependabot
+      id: dependabot-check
+      run: |
+        if [[ "${{ github.actor }}" == "dependabot[bot]" ]]; then
+          echo "is_dependabot=true" >> $GITHUB_OUTPUT
+        else
+          echo "is_dependabot=false" >> $GITHUB_OUTPUT
+        fi
+    
+    - name: Auto-approve Dependabot PRs
+      if: steps.dependabot-check.outputs.is_dependabot == 'true'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          github.rest.pulls.createReview({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            pull_number: context.issue.number,
+            event: 'APPROVE'
+          });
+    
+    - name: Enable auto-merge for Dependabot PRs
+      if: steps.dependabot-check.outputs.is_dependabot == 'true'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          github.rest.pulls.update({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            pull_number: context.issue.number,
+            auto_merge: {
+              merge_method: 'squash'
+            }
+          });
