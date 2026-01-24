@@ -1,15 +1,17 @@
 """Command-line interface for AI Skill Manager."""
 
 import json
+from typing import Optional, Any, Dict, List
 
 import click
 
 from .manager import SkillManager
+from .skill_types import SelectiveDownloadOptions, SkillDownloadRequest
 
 
 @click.group()
 @click.version_option()
-def cli():
+def cli() -> None:
     """AI Skill Manager - Manage skills for different AI coding assistants."""
     pass
 
@@ -19,7 +21,7 @@ def cli():
               help='Target AI model (auto-detected if not specified)')
 @click.argument('url')
 @click.option('--name', help='Custom name for the skill')
-def download(model, url, name):
+def download(model: Optional[str], url: str, name: Optional[str]) -> None:
     """Download a skill from a URL."""
     manager = SkillManager()
 
@@ -44,7 +46,7 @@ def download(model, url, name):
 @click.argument('repo')
 @click.argument('path')
 @click.option('--name', help='Custom name for the skill')
-def github(model, repo, path, name):
+def github(model: Optional[str], repo: str, path: str, name: Optional[str]) -> None:
     """Download skill from GitHub repository."""
     manager = SkillManager()
 
@@ -67,7 +69,7 @@ def github(model, repo, path, name):
 @click.option('--model', '-m', type=click.Choice(SkillManager.MODEL_DIRECTORIES.keys()),
               help='Target AI model (auto-detected if not specified)')
 @click.option('--all', is_flag=True, help='List skills for all models')
-def list(model, all):
+def list(model: Optional[str], all: bool) -> None:
     """List skills."""
     manager = SkillManager()
 
@@ -100,7 +102,7 @@ def list(model, all):
 @click.option('--model', '-m', type=click.Choice(SkillManager.MODEL_DIRECTORIES.keys()),
               help='Target AI model (auto-detected if not specified)')
 @click.argument('skill_name')
-def remove(model, skill_name):
+def remove(model: Optional[str], skill_name: str) -> None:
     """Remove a skill."""
     manager = SkillManager()
 
@@ -126,7 +128,7 @@ def remove(model, skill_name):
 @click.option('--to', 'target_model', required=True,
               type=click.Choice(SkillManager.MODEL_DIRECTORIES.keys()),
               help='Target model')
-def copy(skill_name, source_model, target_model):
+def copy(skill_name: str, source_model: str, target_model: str) -> None:
     """Copy skill between models."""
     manager = SkillManager()
 
@@ -137,7 +139,7 @@ def copy(skill_name, source_model, target_model):
 
 
 @cli.command()
-def detect():
+def detect() -> None:
     """Detect which AI model is being used."""
     manager = SkillManager()
     detected = manager.detect_model()
@@ -148,7 +150,7 @@ def detect():
 
 
 @cli.command()
-def models():
+def models() -> None:
     """List all supported AI models."""
     manager = SkillManager()
     click.echo("Supported AI models:")
@@ -166,7 +168,16 @@ def models():
 @click.option('--shallow/--no-shallow', default=True, help='Use shallow clone (default: True)')
 @click.option('--timeout', type=int, default=300, help='Timeout in seconds (default: 300)')
 @click.option('--retries', type=int, default=3, help='Number of retry attempts (default: 3)')
-def download_selective(model, repo_url, skill_path, name, no_deps, shallow, timeout, retries):
+def download_selective(
+    model: Optional[str], 
+    repo_url: str, 
+    skill_path: str, 
+    name: Optional[str], 
+    no_deps: bool, 
+    shallow: bool, 
+    timeout: int, 
+    retries: int
+) -> None:
     """Download a specific skill from a git repository using sparse-checkout."""
     manager = SkillManager()
 
@@ -179,23 +190,23 @@ def download_selective(model, repo_url, skill_path, name, no_deps, shallow, time
             return
 
     try:
-        options = {
-            'skillName': name,
-            'useShallowClone': shallow,
-            'installDependencies': not no_deps,
-            'timeout': timeout,
-            'retryAttempts': retries
-        }
+        options = SelectiveDownloadOptions(
+            skill_name=name,
+            use_shallow_clone=shallow,
+            install_dependencies=not no_deps,
+            timeout=timeout,
+            retry_attempts=retries
+        )
 
         click.echo(f"Downloading skill '{skill_path}' from {repo_url}...")
         result = manager.download_skill_selective(repo_url, skill_path, model, options)
 
-        if result['success']:
+        if result.success:
             click.echo(f"✓ Downloaded skill to {model}")
-            if result.get('installedDependencies'):
-                click.echo(f"  Installed {len(result['installedDependencies'])} dependencies")
+            if result.installed_dependencies:
+                click.echo(f"  Installed {len(result.installed_dependencies)} dependencies")
         else:
-            click.echo(f"✗ {result.get('error', 'Unknown error')}", err=True)
+            click.echo(f"✗ {result.error or 'Unknown error'}", err=True)
     except Exception as e:
         click.echo(f"✗ {e}", err=True)
 
@@ -204,7 +215,7 @@ def download_selective(model, repo_url, skill_path, name, no_deps, shallow, time
 @click.option('--model', '-m', type=click.Choice(SkillManager.MODEL_DIRECTORIES.keys()),
               help='Target AI model (auto-detected if not specified)')
 @click.argument('config_file', type=click.Path(exists=True))
-def download_batch(model, config_file):
+def download_batch(model: Optional[str], config_file: str) -> None:
     """Download multiple skills from a configuration file."""
     try:
         # Parse and validate config file first
@@ -226,29 +237,32 @@ def download_batch(model, config_file):
                 click.echo("Could not auto-detect model. Please specify with --model")
                 return
 
-        requests = []
+        requests: List[SkillDownloadRequest] = []
         for skill_config in config['skills']:
             if 'repoUrl' not in skill_config or 'skillPath' not in skill_config:
                 click.echo("✗ Each skill must have 'repoUrl' and 'skillPath'", err=True)
                 return
 
-            request = {
-                'repoUrl': skill_config['repoUrl'],
-                'skillPath': skill_config['skillPath'],
-                'model': model,
-                'options': skill_config.get('options') or {}  # Handle None options
-            }
+            options_dict = skill_config.get('options', {})
+            options = SelectiveDownloadOptions(**options_dict) if options_dict else None
+            
+            request = SkillDownloadRequest(
+                repo_url=skill_config['repoUrl'],
+                skill_path=skill_config['skillPath'],
+                model=model,
+                options=options
+            )
             requests.append(request)
 
         click.echo(f"Downloading {len(requests)} skills...")
         results = manager.download_multiple_skills(requests)
 
-        success_count = sum(1 for r in results if r['success'])
+        success_count = sum(1 for r in results if r.success)
         click.echo(f"✓ Successfully downloaded {success_count}/{len(results)} skills")
 
         for result in results:
-            if not result['success']:
-                click.echo(f"  ✗ {result['skillName']}: {result.get('error', 'Unknown error')}")
+            if not result.success:
+                click.echo(f"  ✗ {result.skill_name}: {result.error or 'Unknown error'}")
 
     except json.JSONDecodeError:
         click.echo("✗ Invalid JSON in configuration file", err=True)
@@ -259,13 +273,13 @@ def download_batch(model, config_file):
 @cli.command('explore')
 @click.argument('repo_url')
 @click.option('--branch', default='main', help='Branch to explore (default: main)')
-def explore(repo_url, branch):
+def explore(repo_url: str, branch: str) -> None:
     """Explore a repository to list available skills."""
     manager = SkillManager()
 
     try:
         click.echo(f"Exploring repository: {repo_url}")
-        skills = manager.list_repository_skills(repo_url, branch)
+        skills = manager.list_repository_skills(repo_url)
 
         if skills:
             click.echo(f"Available skills in {repo_url}:")
@@ -278,6 +292,6 @@ def explore(repo_url, branch):
         click.echo(f"✗ {e}", err=True)
 
 
-def main():
+def main() -> None:
     """Entry point for the CLI."""
     cli()
