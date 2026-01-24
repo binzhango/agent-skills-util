@@ -1,6 +1,6 @@
 {
   "name": "ai-skill-manager",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A lightweight utility to download and manage skills for different AI coding assistants",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
