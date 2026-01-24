@@ -104,21 +104,26 @@ jobs:
         uv build
         npm run build
     
-    - name: Test package installation
+    - name: Test Python package installation
       run: |
-        # Test Python package
         uv run pip install dist/*.whl
         uv run ai-skill --version
+    
+    - name: Build npm package
+      run: npm pack
+    
+    - name: Test Node.js package installation
+      run: |
+        # Create isolated test directory
+        mkdir -p /tmp/test-npm-install
+        cp ai-skill-manager-*.tgz /tmp/test-npm-install/
+        cd /tmp/test-npm-install
         
-        # Test Node.js package (local install to avoid auth issues)
-        npm pack
-        # Test that the package can be installed locally
-        mkdir -p test-install
-        cd test-install
-        npm install ../ai-skill-manager-*.tgz
-        # Verify package structure
-        ls -la node_modules/ai-skill-manager/
-        ls -la node_modules/ai-skill-manager/bin/ || echo "No bin directory"
-        ls -la node_modules/ai-skill-manager/lib/ || echo "No lib directory"
-        # Test the CLI using npx
+        # Install package in isolated directory
+        npm install ai-skill-manager-*.tgz
+        
+        # Verify installation
+        ls -la node_modules/
+        
+        # Test the CLI
         npx ai-skill --version
