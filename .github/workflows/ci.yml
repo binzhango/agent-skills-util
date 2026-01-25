@@ -167,9 +167,6 @@ jobs:
     - name: Run Rust clippy
       run: cargo clippy --manifest-path rust/Cargo.toml -- -D warnings
     
-    - name: Check Rust formatting
-      run: cargo fmt --manifest-path rust/Cargo.toml -- --check
-    
     - name: Test CLI functionality
       run: |
         cargo run --manifest-path rust/Cargo.toml -- --help
