@@ -151,7 +151,7 @@ This means:
 Configure these secrets in your GitHub repository settings:
 
 - `NPM_TOKEN`: npm authentication token for publishing
-- `CARGO_TOKEN`: crates.io API token for publishing
+- `CARGO_REGISTRY_TOKEN`: crates.io API token for publishing
 - PyPI uses trusted publishing (no token needed)
 
 ## Benefits of This Approach
