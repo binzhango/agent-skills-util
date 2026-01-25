@@ -217,7 +217,7 @@ jobs:
         fi
     
     - name: Publish to crates.io
-      run: cargo publish --manifest-path rust/Cargo.toml
+      run: cargo publish --manifest-path rust/Cargo.toml --allow-dirty
       env:
         CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
   
