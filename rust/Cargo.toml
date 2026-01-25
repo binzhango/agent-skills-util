@@ -1,6 +1,6 @@
 [package]
 name = "ai-skill-manager"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 authors = ["AI Skill Manager Contributors"]
 description = "A CLI tool for managing skills (prompts and configurations) for AI coding assistants"
