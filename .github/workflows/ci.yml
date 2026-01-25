@@ -74,15 +74,7 @@ jobs:
     
     - name: Test with pytest
       run: |
-        uv run pytest tests/ -v --tb=short --cov=ai_skill_manager --cov-report=xml
-    
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v4
-      if: matrix.python-version == '3.12'
-      with:
-        file: ./coverage.xml
-        flags: python
-        fail_ci_if_error: false
+        uv run pytest tests/ -v --tb=short
     
     - name: Test CLI functionality
       run: |
