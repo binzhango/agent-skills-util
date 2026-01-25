@@ -7,10 +7,14 @@ on:
 
 permissions:
   contents: read
+  id-token: write  # Required for PyPI and npm trusted publishing
 
 jobs:
   test:
     uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      id-token: write  # Pass permissions to called workflow
 
   build-python:
     name: Build Python distribution
