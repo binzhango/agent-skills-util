@@ -1,0 +1,32 @@
+# Example YAML configuration for batch downloading skills
+# Usage: ai-skill-manager batch examples/skills.yaml
+
+skills:
+  # Code review skill for GitHub Copilot
+  - repo: https://github.com/example/ai-skills
+    path: skills/code-review
+    assistant: copilot
+  
+  # Documentation helper for GitHub Copilot
+  - repo: https://github.com/example/ai-skills
+    path: skills/documentation-helper
+    assistant: copilot
+  
+  # Test generator for Cursor
+  - repo: https://github.com/example/ai-skills
+    path: skills/test-generator
+    assistant: cursor
+  
+  # Refactoring assistant for Claude
+  - repo: https://github.com/another-org/prompts
+    path: prompts/refactoring
+    assistant: claude
+  
+  # Security analyzer for multiple assistants
+  - repo: https://github.com/security/ai-prompts
+    path: analyzers/security-check
+    assistant: copilot
+  
+  - repo: https://github.com/security/ai-prompts
+    path: analyzers/security-check
+    assistant: cursor

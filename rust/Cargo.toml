@@ -1,0 +1,34 @@
+[package]
+name = "ai-skill-manager"
+version = "1.0.0"
+edition = "2021"
+authors = ["AI Skill Manager Contributors"]
+description = "A CLI tool for managing skills (prompts and configurations) for AI coding assistants"
+license = "MIT"
+repository = "https://github.com/yourusername/ai-skill-manager"
+keywords = ["cli", "ai", "assistant", "copilot", "skills"]
+categories = ["command-line-utilities", "development-tools"]
+readme = "README.md"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_yaml = "0.9"
+serde_json = "1.0"
+anyhow = "1.0"
+walkdir = "2.5"
+tokio = { version = "1.40", features = ["rt-multi-thread", "macros", "fs", "sync"] }
+dirs = "5.0"
+tempfile = "3.13"
+
+[dev-dependencies]
+proptest = "1.5"
+tempfile = "3.13"
+
+[[bin]]
+name = "ai-skill-manager"
+path = "src/main.rs"
+
+[lib]
+name = "ai_skill_manager"
+path = "src/lib.rs"

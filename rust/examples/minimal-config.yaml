@@ -1,0 +1,8 @@
+# Minimal example configuration for getting started
+# Usage: ai-skill-manager batch examples/minimal-config.yaml
+
+skills:
+  # Single skill example
+  - repo: https://github.com/example/ai-skills
+    path: skills/hello-world
+    assistant: copilot
