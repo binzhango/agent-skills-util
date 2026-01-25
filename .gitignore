@@ -110,6 +110,7 @@ uv.lock
 # Rust
 rust/target/
 rust/**/*.rs.bk
+rust/Cargo.lock  # Exclude lock file for binary crates
 *.pdb
 
 # Kiro specs (development only, not needed for CI/CD)
