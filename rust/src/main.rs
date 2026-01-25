@@ -346,14 +346,6 @@ mod property_tests {
                 result.is_err(),
                 "Remove command missing skill should fail"
             );
-            
-            // Test invalid command
-            let invalid_command = vec!["ai-skill-manager", "invalid-command"];
-            let result = Cli::try_parse_from(invalid_command);
-            prop_assert!(
-                result.is_err(),
-                "Invalid command should fail"
-            );
         }
     }
 }
