@@ -872,13 +872,12 @@ mod tests {
             // Create assistants with skills
             let mut expected_skills_map = std::collections::HashMap::new();
             
-            for i in 0..num_assistants.min(skills_per_assistant.len()) {
+            for (i, skills) in skills_per_assistant.iter().enumerate().take(num_assistants) {
                 let assistant_name = format!("assistant{}", i);
                 let config_dir = base_path.join(&assistant_name);
                 fs::create_dir_all(&config_dir).unwrap();
                 
                 // Create skills for this assistant
-                let skills = &skills_per_assistant[i];
                 let mut created_skills = Vec::new();
                 
                 for skill_name in skills {
@@ -972,8 +971,7 @@ mod tests {
             
             // Create skills in source directory
             let actual_num_skills = num_skills.min(skill_names.len());
-            for i in 0..actual_num_skills {
-                let skill_name = &skill_names[i];
+            for skill_name in skill_names.iter().take(actual_num_skills) {
                 let skill_path = source_dir.join(skill_name);
                 fs::create_dir_all(&skill_path).unwrap();
                 

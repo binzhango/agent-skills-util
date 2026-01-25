@@ -232,7 +232,7 @@ mod tests {
         match result {
             Ok(_) => {
                 // Git is installed - this is the expected case
-                assert!(true);
+                // Test passes
             }
             Err(e) => {
                 // Git is not installed - verify error message is helpful
