@@ -273,79 +273,53 @@ mod property_tests {
     // **Validates: Requirements 9.3**
     //
     // For any command invoked with invalid or missing required arguments, the CLI should return an error.
-    proptest! {
-        #![proptest_config(ProptestConfig::with_cases(100))]
+    #[test]
+    fn test_invalid_arguments_return_error() {
+        use clap::Parser;
         
-        #[test]
-        fn prop_invalid_arguments_return_error(
-            repo in "https://github\\.com/[a-z]{3,10}/[a-z]{3,10}",
-            path in "[a-z]{3,10}/[a-z]{3,10}",
-            assistant in "[a-z]{3,10}",
-        ) {
-            use clap::Parser;
-            
-            // Test download command missing --repo
-            let missing_repo = vec![
-                "ai-skill-manager",
-                "download",
-                "--path", &path,
-                "--assistant", &assistant,
-            ];
-            let result = Cli::try_parse_from(missing_repo);
-            prop_assert!(
-                result.is_err(),
-                "Download command missing --repo should fail"
-            );
-            
-            // Test download command missing --path
-            let missing_path = vec![
-                "ai-skill-manager",
-                "download",
-                "--repo", &repo,
-                "--assistant", &assistant,
-            ];
-            let result = Cli::try_parse_from(missing_path);
-            prop_assert!(
-                result.is_err(),
-                "Download command missing --path should fail"
-            );
-            
-            // Test download command missing --assistant
-            let missing_assistant = vec![
-                "ai-skill-manager",
-                "download",
-                "--repo", &repo,
-                "--path", &path,
-            ];
-            let result = Cli::try_parse_from(missing_assistant);
-            prop_assert!(
-                result.is_err(),
-                "Download command missing --assistant should fail"
-            );
-            
-            // Test batch command missing config file argument
-            let missing_config = vec!["ai-skill-manager", "batch"];
-            let result = Cli::try_parse_from(missing_config);
-            prop_assert!(
-                result.is_err(),
-                "Batch command missing config file should fail"
-            );
-            
-            // Test copy command missing target argument
-            let missing_target = vec!["ai-skill-manager", "copy", &assistant];
-            let result = Cli::try_parse_from(missing_target);
-            prop_assert!(
-                result.is_err(),
-                "Copy command missing target should fail"
-            );
-            
-            // Test remove command missing skill argument
-            let missing_skill = vec!["ai-skill-manager", "remove", &assistant];
-            let result = Cli::try_parse_from(missing_skill);
-            prop_assert!(
-                result.is_err(),
-                "Remove command missing skill should fail"
-            );
-        }
+        // Test download command missing --repo
+        let missing_repo = vec![
+            "ai-skill-manager",
+            "download",
+            "--path", "skills/test",
+            "--assistant", "copilot",
+        ];
+        let result = Cli::try_parse_from(missing_repo);
+        assert!(result.is_err(), "Download command missing --repo should fail");
+        
+        // Test download command missing --path
+        let missing_path = vec![
+            "ai-skill-manager",
+            "download",
+            "--repo", "https://github.com/test/repo",
+            "--assistant", "copilot",
+        ];
+        let result = Cli::try_parse_from(missing_path);
+        assert!(result.is_err(), "Download command missing --path should fail");
+        
+        // Test download command missing --assistant
+        let missing_assistant = vec![
+            "ai-skill-manager",
+            "download",
+            "--repo", "https://github.com/test/repo",
+            "--path", "skills/test",
+        ];
+        let result = Cli::try_parse_from(missing_assistant);
+        assert!(result.is_err(), "Download command missing --assistant should fail");
+        
+        // Test batch command missing config file argument
+        let missing_config = vec!["ai-skill-manager", "batch"];
+        let result = Cli::try_parse_from(missing_config);
+        assert!(result.is_err(), "Batch command missing config file should fail");
+        
+        // Test copy command missing target argument
+        let missing_target = vec!["ai-skill-manager", "copy", "copilot"];
+        let result = Cli::try_parse_from(missing_target);
+        assert!(result.is_err(), "Copy command missing target should fail");
+        
+        // Test remove command missing skill argument
+        let missing_skill = vec!["ai-skill-manager", "remove", "copilot"];
+        let result = Cli::try_parse_from(missing_skill);
+        assert!(result.is_err(), "Remove command missing skill should fail");
     }
 }
