@@ -10,7 +10,39 @@ permissions:
   id-token: write  # Required for PyPI and npm trusted publishing
 
 jobs:
+  # Detect which implementations have changes since last release
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      python-changed: ${{ steps.filter.outputs.python }}
+      node-changed: ${{ steps.filter.outputs.node }}
+      rust-changed: ${{ steps.filter.outputs.rust }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Fetch all history to compare with previous release
+      
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            python:
+              - 'ai_skill_manager/**'
+              - 'tests/**'
+              - 'pyproject.toml'
+              - 'MANIFEST.in'
+            node:
+              - 'src/**'
+              - 'bin/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'tsconfig.json'
+            rust:
+              - 'rust/**'
+              - '!rust/target/**'
+
   test:
+    needs: detect-changes
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
@@ -18,7 +50,8 @@ jobs:
 
   build-python:
     name: Build Python distribution
-    needs: test
+    needs: [detect-changes, test]
+    if: needs.detect-changes.outputs.python-changed == 'true'
     runs-on: ubuntu-latest
     
     steps:
@@ -40,7 +73,8 @@ jobs:
 
   publish-to-pypi:
     name: Publish to PyPI
-    needs: build-python
+    needs: [detect-changes, build-python]
+    if: needs.detect-changes.outputs.python-changed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -60,7 +94,8 @@ jobs:
 
   release-npm:
     name: Publish to npm
-    needs: test
+    needs: [detect-changes, test]
+    if: needs.detect-changes.outputs.node-changed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: npm
@@ -92,7 +127,8 @@ jobs:
 
   release-crates:
     name: Publish to crates.io
-    needs: test
+    needs: [detect-changes, test]
+    if: needs.detect-changes.outputs.rust-changed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: crates
