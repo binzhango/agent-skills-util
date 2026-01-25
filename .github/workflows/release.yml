@@ -65,7 +65,7 @@ jobs:
             fi
             
             # Check Rust changes
-            if git diff --name-only $PREV_TAG HEAD | grep -qE '^rust/' | grep -vE '^rust/target/'; then
+            if git diff --name-only $PREV_TAG HEAD | grep -E '^rust/' | grep -vqE '^rust/target/'; then
               echo "rust-changed=true" >> $GITHUB_OUTPUT
             else
               echo "rust-changed=false" >> $GITHUB_OUTPUT
