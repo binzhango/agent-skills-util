@@ -1,0 +1,34 @@
+{
+  "skills": [
+    {
+      "repo": "https://github.com/example/ai-skills",
+      "path": "skills/code-review",
+      "assistant": "copilot"
+    },
+    {
+      "repo": "https://github.com/example/ai-skills",
+      "path": "skills/documentation-helper",
+      "assistant": "copilot"
+    },
+    {
+      "repo": "https://github.com/example/ai-skills",
+      "path": "skills/test-generator",
+      "assistant": "cursor"
+    },
+    {
+      "repo": "https://github.com/another-org/prompts",
+      "path": "prompts/refactoring",
+      "assistant": "claude"
+    },
+    {
+      "repo": "https://github.com/security/ai-prompts",
+      "path": "analyzers/security-check",
+      "assistant": "copilot"
+    },
+    {
+      "repo": "https://github.com/security/ai-prompts",
+      "path": "analyzers/security-check",
+      "assistant": "cursor"
+    }
+  ]
+}

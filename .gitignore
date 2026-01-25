@@ -106,3 +106,12 @@ uv.lock
 # Development and build artifacts
 .ruff_cache/
 .mypy_cache/
+
+# Rust
+rust/target/
+rust/**/*.rs.bk
+rust/Cargo.lock  # Exclude lock file for binary crates
+*.pdb
+
+# Kiro specs (development only, not needed for CI/CD)
+.kiro/

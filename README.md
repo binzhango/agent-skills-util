@@ -2,14 +2,28 @@
 
 [![PyPI version](https://badge.fury.io/py/ai-skill-manager.svg)](https://badge.fury.io/py/ai-skill-manager)
 [![npm version](https://badge.fury.io/js/ai-skill-manager.svg)](https://badge.fury.io/js/ai-skill-manager)
+[![Crates.io](https://img.shields.io/crates/v/ai-skill-manager.svg)](https://crates.io/crates/ai-skill-manager)
 [![Python Tests](https://github.com/binzhango/agent-skills-util/workflows/CI/badge.svg)](https://github.com/binzhango/agent-skills-util/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Node.js 14+](https://img.shields.io/badge/node.js-14+-green.svg)](https://nodejs.org/)
+[![Rust 1.75+](https://img.shields.io/badge/rust-1.75+-orange.svg)](https://www.rust-lang.org/)
 
-A lightweight utility to download and manage skills for different AI coding assistants. Available as both Python and Node.js packages with full feature parity.
+A lightweight utility to download and manage skills for different AI coding assistants. Available in Python, Node.js, and Rust with full feature parity.
 
-> **Status**: ✅ **Production Ready** - Version 1.0.1 released with complete selective download functionality, comprehensive test suite, and dual-language support.
+> **Status**: ✅ **Production Ready** - Version 1.0.1 released with complete selective download functionality, comprehensive test suite, and multi-language support (Python, Node.js, and Rust).
+
+## 🎯 Choose Your Implementation
+
+AI Skill Manager is available in three languages, each optimized for different use cases:
+
+| Implementation | Best For | Installation |
+|---------------|----------|--------------|
+| **🦀 Rust** | Performance, CLI usage, cross-platform binaries | `cargo install ai-skill-manager` |
+| **🐍 Python** | Python projects, scripting, data science workflows | `pip install ai-skill-manager` |
+| **📦 Node.js** | JavaScript/TypeScript projects, web development | `npm install -g ai-skill-manager` |
+
+All implementations provide the same core features with language-specific optimizations.
 
 ## ✨ Features
 
@@ -58,7 +72,27 @@ A lightweight utility to download and manage skills for different AI coding assi
 
 ## 📦 Installation
 
-### Python Package (PyPI)
+### 🦀 Rust (Recommended for CLI)
+
+Fast, standalone binary with no runtime dependencies:
+
+```bash
+# Install from crates.io
+cargo install ai-skill-manager
+
+# Or build from source
+git clone https://github.com/binzhango/agent-skills-util
+cd agent-skills-util/rust
+cargo install --path .
+```
+
+**Why Rust?**
+- ⚡ Blazing fast performance
+- 📦 Single binary, no runtime required
+- 🔒 Memory safe and reliable
+- 🌐 True cross-platform support
+
+### 🐍 Python Package (PyPI)
 
 ```bash
 # Using pip
@@ -68,7 +102,7 @@ pip install ai-skill-manager
 uv add ai-skill-manager
 ```
 
-### Node.js Package (npm)
+### 📦 Node.js Package (npm)
 
 ```bash
 # Global installation
@@ -83,8 +117,38 @@ yarn global add ai-skill-manager
 
 ## 🚀 Quick Start
 
-### Auto-detect AI Model
+> **Note**: The examples below use the Rust CLI syntax. Python and Node.js have similar commands with slight variations. See language-specific documentation for details.
+
+### Rust CLI
+
 ```bash
+# Detect installed AI assistants
+ai-skill-manager detect
+
+# Download a single skill
+ai-skill-manager download \
+  --repo https://github.com/example/skills \
+  --path skills/code-review \
+  --assistant copilot
+
+# Batch download from config file
+ai-skill-manager batch skills.yaml
+
+# List installed skills
+ai-skill-manager list
+
+# Copy skills between assistants
+ai-skill-manager copy copilot cursor
+
+# Remove a skill
+ai-skill-manager remove copilot old-skill
+```
+
+### Python CLI
+### Python CLI
+
+```bash
+# Auto-detect AI Model
 ai-skill detect
 ```
 
@@ -161,7 +225,51 @@ ai-skill --model claude download https://example.com/skill.py
 
 ## 💻 Programmatic Usage
 
-### Python
+### 🦀 Rust Library
+
+The Rust implementation provides a library for embedding in Rust applications:
+
+```rust
+use ai_skill_manager::{detect_assistants, commands};
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    // Detect installed assistants
+    let assistants = detect_assistants()?;
+    for assistant in assistants {
+        println!("{}: {:?}", assistant.name, assistant.config_dir);
+    }
+    
+    // Download a skill
+    commands::download_skill(
+        "https://github.com/example/skills",
+        "skills/code-review",
+        "copilot",
+    )?;
+    
+    // Batch download
+    commands::download_batch("skills.yaml").await?;
+    
+    // List skills
+    commands::list_skills()?;
+    
+    // Copy skills between assistants
+    commands::copy_skills("copilot", "cursor")?;
+    
+    Ok(())
+}
+```
+
+**Rust Features:**
+- 🔒 Type-safe API with comprehensive error handling
+- ⚡ Async/await support with Tokio
+- 📝 Full documentation with examples
+- 🧪 Property-based testing with Proptest
+- 🎯 Zero-cost abstractions
+
+See the [Rust documentation](rust/README.md) for complete API reference.
+
+### 🐍 Python
 
 ```python
 from ai_skill_manager import SkillManager
@@ -643,6 +751,7 @@ npm publish
 
 ### Prerequisites
 
+- **Rust 1.75+** with Cargo (for Rust implementation)
 - **Python 3.11+** with [uv](https://docs.astral.sh/uv/) package manager (recommended)
 - **Node.js 16+** with npm
 - **Git 2.25+** (for sparse-checkout support)
@@ -654,19 +763,33 @@ npm publish
 git clone https://github.com/binzhango/agent-skills-util.git
 cd agent-skills-util
 
-# Install Python dependencies with uv (recommended)
-uv sync --dev
+# Rust setup
+cd rust
+cargo build
+cargo test
 
+# Python setup
+cd ..
+uv sync --dev
 # Or with pip
 pip install -e ".[dev]"
 
-# Install Node.js dependencies
+# Node.js setup
 npm install
 ```
 
 ### 🔧 Development Workflow
 
 ```bash
+# Rust development
+cd rust
+cargo build                     # Build Rust project
+cargo test                      # Run tests (45+ tests including property-based)
+cargo clippy                    # Lint Rust code
+cargo fmt                       # Format Rust code
+cargo doc --open               # Generate and view documentation
+cargo run -- detect            # Test CLI
+
 # Python development
 uv run pytest                    # Run Python tests
 uv run ruff check .             # Lint Python code  
@@ -682,6 +805,7 @@ npm run build                  # Build TypeScript
 node bin/ai-skill.js --help    # Test CLI
 
 # Build packages
+cargo build --release          # Build Rust binary
 uv build                       # Build Python package (wheel + sdist)
 npm run build                  # Build TypeScript package
 ```
@@ -689,7 +813,14 @@ npm run build                  # Build TypeScript package
 ### 🧪 Testing
 
 ```bash
-# Run all tests
+# Rust tests
+cd rust
+cargo test                      # Run all tests (unit + property-based + doc tests)
+cargo test --lib               # Run library tests only
+cargo test prop_               # Run property-based tests only
+cargo test --doc               # Run documentation tests
+
+# Python tests
 uv run pytest tests/ -v        # Python tests (45+ tests including property-based)
 npm test                       # TypeScript tests (31+ tests)
 
@@ -701,6 +832,7 @@ npm run test:watch                         # Watch mode for TypeScript tests
 uv run pytest tests/ -m integration
 
 # Test coverage
+cargo tarpaulin --out Html     # Rust coverage
 uv run pytest --cov=ai_skill_manager tests/
 npm run test -- --coverage
 ```
@@ -719,11 +851,50 @@ npm run test -- --coverage
 
 Releases are automated via GitHub Actions:
 
-1. Update version numbers in `pyproject.toml` and `package.json`
+1. Update version numbers in:
+   - `rust/Cargo.toml` (Rust)
+   - `pyproject.toml` (Python)
+   - `package.json` (Node.js)
 2. Update `CHANGELOG.md` with new features and changes
 3. Create a git tag: `git tag v1.0.1`
 4. Push the tag: `git push origin v1.0.1`
-5. GitHub Actions will automatically build and publish to PyPI and npm
+5. GitHub Actions will automatically build and publish to:
+   - crates.io (Rust)
+   - PyPI (Python)
+   - npm (Node.js)
+
+## 📚 Documentation
+
+- **Rust**: See [rust/README.md](rust/README.md) for complete Rust documentation
+  - [Quick Reference](rust/examples/QUICK_REFERENCE.md)
+  - [Usage Examples](rust/examples/USAGE.md)
+  - [Creating Skills Repositories](rust/examples/creating-skills-repo.md)
+  - [Contributing Guide](rust/examples/CONTRIBUTING.md)
+- **Python**: API documentation available in docstrings
+- **Node.js**: TypeScript definitions included in package
+
+## 🆚 Implementation Comparison
+
+| Feature | Rust | Python | Node.js |
+|---------|------|--------|---------|
+| **Performance** | ⚡⚡⚡ Fastest | ⚡⚡ Fast | ⚡⚡ Fast |
+| **Binary Size** | ~5MB standalone | Requires Python runtime | Requires Node.js runtime |
+| **Startup Time** | Instant | Fast | Fast |
+| **Memory Usage** | Minimal | Moderate | Moderate |
+| **Concurrency** | Native async (Tokio) | asyncio | Native async |
+| **Type Safety** | Compile-time | Runtime (with type hints) | Compile-time (TypeScript) |
+| **Package Manager** | Cargo | pip/uv | npm/yarn |
+| **Cross-compilation** | ✅ Easy | ❌ Platform-specific | ❌ Platform-specific |
+| **Dependency Management** | Cargo.lock | requirements.txt | package-lock.json |
+| **Best Use Case** | CLI tools, performance-critical | Scripting, data science | Web apps, JS projects |
+
+## 🌟 Why Three Implementations?
+
+- **Rust**: Maximum performance and reliability for production CLI usage
+- **Python**: Perfect for data science workflows and Python-centric projects
+- **Node.js**: Ideal for JavaScript/TypeScript projects and web development
+
+Choose the implementation that best fits your ecosystem!
 
 ## License
 
