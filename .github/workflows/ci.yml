@@ -232,7 +232,7 @@ jobs:
         ./rust/target/release/ai-skill-manager --version
     
     - name: Upload build artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
       with:
         name: build-artifacts
